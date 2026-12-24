@@ -469,6 +469,15 @@ details.pro div { margin-top: 8px; line-height: 1.55; color: #d6e9ff; }
 .today li i { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: .85rem; background: rgba(255, 255, 255, .12); }
 .today li.ok i { background: #A3E635; color: #111; } .today li.ok a { color: var(--mut); }
 
+/* ---------- entrada con clave (entrada.js) */
+.entrada { max-width: 360px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; padding: 24px; display: grid; align-content: center; justify-items: center; gap: 12px; text-align: center; }
+.entrada h1 { margin: 0; font-size: 1.8rem; }
+.entrada input { width: 100%; padding: 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); color: inherit; font: inherit; font-size: 20px; text-align: center; }
+.entrada p { margin: 0; min-height: 1.5em; color: #ff8f8f; }
+.entrada .btn { width: 100%; justify-content: center; }
+.con-entrada #app { display: none; }
+@media (max-height: 480px) { .entrada { gap: 8px; padding: 12px 24px; } .entrada-dib { display: none; } }
+
 </style>
 </head>
 <body>
@@ -2926,6 +2935,33 @@ const Instalar = (() => {
 
 </script>
 <script>
+// La entrada de Ajedrez y DJ: pide una clave fácil una vez en cada aparato y después abre siempre, también sin señal.
+// Es solo una puerta: la clave está a la vista en este archivo. El progreso en internet no depende de ella, sino del código al azar de nube.js.
+const Entrada = (() => {
+  const K = 'puerta-clemente', CLAVE = 'clemente';
+  const limpia = s => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const puesta = () => { try { return localStorage.getItem(K) === 'si'; } catch (_) { return false; } };
+  // si ya se puso, parte de inmediato. `dibujo` es el adorno de cada app, en HTML
+  function pide(titulo, dibujo, parte) {
+    if (puesta()) return parte();
+    const f = document.createElement('form'); f.className = 'entrada';
+    f.innerHTML = `<div class="entrada-dib" aria-hidden="true">${dibujo}</div><h1>${titulo}</h1><label for="entrada-k">Escribe la clave para entrar</label>
+      <input id="entrada-k" type="text" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-describedby="entrada-e"><p id="entrada-e" role="alert"></p><button class="btn primary big">Entrar</button>`;
+    const k = f.querySelector('input'), e = f.querySelector('#entrada-e');
+    k.oninput = () => { e.textContent = ''; };
+    f.onsubmit = ev => {
+      ev.preventDefault(); const v = limpia(k.value);
+      if (v !== CLAVE) { e.textContent = v ? 'Esa no es la clave. Prueba otra vez.' : 'Escribe la clave.'; k.focus(); k.select(); return; }
+      try { localStorage.setItem(K, 'si'); } catch (_) { /* sin guardado: abre igual y la pedirá la próxima vez */ }
+      k.blur(); f.remove(); document.body.classList.remove('con-entrada'); parte();
+    };
+    document.body.classList.add('con-entrada'); document.body.prepend(f); if (matchMedia('(hover: hover)').matches) k.focus();
+  }
+  return { pide, puesta };
+})();
+
+</script>
+<script>
 /* =========================================================================
    DJ Clemente — aplicación (pantallas, lecciones, widgets, progreso)
    ========================================================================= */
@@ -3389,7 +3425,7 @@ const App = (() => {
 
 </script>
 <script>
-App.boot();
+Entrada.pide('DJ Clemente', SVG.vini('wow', 120), App.boot);
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 </script>
 </body>
