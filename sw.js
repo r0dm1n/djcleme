@@ -1,5 +1,5 @@
 // DJ Clemente: guarda la app y la música para que funcione sin internet.
-const CACHE = 'djclemente-202612240500';
+const CACHE = 'djclemente-202612242032';
 const SHELL = ["./","./index.html","./manifest.webmanifest","./icon-180.png","./icon-192.png","./icon-512.png"];
 const AUDIO = ["./audio/cumbia.m4a","./audio/disco.m4a","./audio/dnb.m4a","./audio/dubstep.m4a","./audio/edm.m4a","./audio/funk.m4a","./audio/hiphop.m4a","./audio/house.m4a","./audio/house2.m4a","./audio/lofi.m4a","./audio/reggaeton.m4a","./audio/scratch.m4a","./audio/sfx_bocina.m4a","./audio/sfx_boom.m4a","./audio/sfx_laser.m4a","./audio/sfx_palmas.m4a","./audio/sfx_rebobinar.m4a","./audio/sfx_sirena.m4a","./audio/sfx_subida.m4a","./audio/techno.m4a","./audio/trance.m4a","./audio/trap.m4a","./audio/ui_estrella.m4a","./audio/ui_mal.m4a","./audio/ui_nivel.m4a","./audio/ui_ok.m4a","./audio/ui_tap.m4a"];
 self.addEventListener('install', e => {
